@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WebRTC Mic Sharing</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 640px;
+        margin: 4rem auto;
+        padding: 0 1.25rem;
+        line-height: 1.6;
+      }
+      h1 { margin-bottom: 0.25rem; }
+      .muted { opacity: 0.7; }
+      .cards { display: flex; gap: 1rem; margin-top: 2rem; flex-wrap: wrap; }
+      a.card {
+        flex: 1 1 220px;
+        display: block;
+        padding: 1.25rem 1.5rem;
+        border: 1px solid currentColor;
+        border-radius: 12px;
+        text-decoration: none;
+        color: inherit;
+      }
+      a.card:hover { opacity: 0.85; }
+      a.card strong { font-size: 1.1rem; }
+      code { padding: 0.1rem 0.35rem; border-radius: 4px; background: rgba(128,128,128,0.2); }
+    </style>
+  </head>
+  <body>
+    <h1>WebRTC Mic Sharing</h1>
+    <p class="muted">Share one microphone; anyone can listen live.</p>
+
+    <div class="cards">
+      <a class="card" href="/static/broadcaster.html">
+        <strong>🎙️ Broadcast</strong>
+        <div class="muted">Share your microphone.</div>
+      </a>
+      <a class="card" href="/static/listener.html">
+        <strong>🔊 Listen</strong>
+        <div class="muted">Hear the live audio in your browser.</div>
+      </a>
+    </div>
+
+    <p class="muted" style="margin-top:2rem">
+      Speech-to-text? Run the Python client:
+      <code>python client.py</code>
+    </p>
+  </body>
+</html>

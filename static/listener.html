@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Listen — WebRTC Mic Sharing</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 560px;
+        margin: 4rem auto;
+        padding: 0 1.25rem;
+        line-height: 1.6;
+      }
+      button {
+        font-size: 1rem;
+        padding: 0.6rem 1.2rem;
+        border-radius: 8px;
+        border: 1px solid currentColor;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+      }
+      button:disabled { opacity: 0.4; cursor: not-allowed; }
+      #status { margin-top: 1rem; font-weight: 600; }
+      a { color: inherit; }
+    </style>
+  </head>
+  <body>
+    <h1>🔊 Listen</h1>
+    <p><a href="/">&larr; back</a></p>
+
+    <button id="start">Start listening</button>
+    <button id="stop" disabled>Stop</button>
+    <div id="status">Idle.</div>
+
+    <audio id="audio" autoplay></audio>
+
+    <script src="/static/client.js"></script>
+    <script>
+      const startBtn = document.getElementById("start");
+      const stopBtn = document.getElementById("stop");
+      const statusEl = document.getElementById("status");
+      const audioEl = document.getElementById("audio");
+
+      let pc = null;
+
+      function setStatus(t) { statusEl.textContent = t; }
+
+      async function start() {
+        startBtn.disabled = true;
+        setStatus("Connecting…");
+
+        pc = newPeerConnection();
+        // Receive-only audio transceiver.
+        pc.addTransceiver("audio", { direction: "recvonly" });
+        pc.addEventListener("track", (event) => {
+          audioEl.srcObject = event.streams[0];
+          audioEl.play().catch(() => {});
+        });
+        pc.addEventListener("connectionstatechange", () => {
+          setStatus("Connection: " + pc.connectionState);
+          if (["failed", "disconnected", "closed"].includes(pc.connectionState)) {
+            stop();
+          }
+        });
+
+        try {
+          await negotiate(pc, "/listen");
+          setStatus("Listening. 🔊");
+          stopBtn.disabled = false;
+        } catch (e) {
+          setStatus("Failed: " + e.message);
+          if (pc) { pc.close(); pc = null; }
+          startBtn.disabled = false;
+        }
+      }
+
+      function stop() {
+        if (pc) { pc.close(); pc = null; }
+        audioEl.srcObject = null;
+        setStatus("Stopped.");
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+      }
+
+      startBtn.addEventListener("click", start);
+      stopBtn.addEventListener("click", stop);
+    </script>
+  </body>
+</html>
